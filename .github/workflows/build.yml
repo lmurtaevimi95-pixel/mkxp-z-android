@@ -48,7 +48,7 @@ jobs:
             out="$(dirname "$f")/$n"
             if [ -n "$asset" ]; then
               mkdir -p "$(dirname "$out")"
-              xxd -i < "$asset" > "$out"
+              xxd -i "${asset#./}" > "$out"
               echo "generated $out from $asset"
             else
               echo "MISSING asset for $n (included from $f)"
