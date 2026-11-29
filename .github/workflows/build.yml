@@ -58,6 +58,7 @@ jobs:
       - run: sed -i "/namespace 'com.hatkid.mkxpz'/a\    ndkVersion '21.4.7075529'" app/build.gradle
       - run: chmod +x gradlew
       - run: printf '\nAPP_CFLAGS += -fdeclspec\n' >> app/jni/Application.mk
+      - run: sed -i 's/^LOCAL_MODULE := libvorbis$/LOCAL_MODULE := libvorbis\nLOCAL_STATIC_LIBRARIES := libogg/' app/jni/libvorbis.mk
       - name: Gradle build
         run: |
           set -o pipefail
