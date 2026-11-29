@@ -24,7 +24,7 @@ jobs:
         run: |
           set -o pipefail
           sudo apt-get update
-          sudo apt-get install -y autoconf automake libtool pkg-config bison ruby cmake ninja-build
+          sudo apt-get install -y autoconf automake libtool pkg-config bison ruby cmake ninja-build xxd
           P=$NDK/toolchains/llvm/prebuilt
           for d in bin sysroot lib; do
             if [ -e $P/linux-x86_64/$d ] && [ ! -e $P/$d ]; then ln -s linux-x86_64/$d $P/$d; fi
@@ -39,6 +39,21 @@ jobs:
           sudo mkdir -p /var/lib/gems/3.1.0 && sudo chown -R $(id -u):$(id -g) /var/lib/gems
           bash get_deps.sh
           make 2>&1 | tee /tmp/make.log || { echo "=== LAST LINES ==="; tail -n 40 /tmp/make.log; exit 1; }
+      - name: Generate xxd assets
+        working-directory: app/jni/mkxp-z
+        run: |
+          grep -rE '#include "[^"]+\.xxd"' --include='*.cpp' --include='*.h' --include='*.hpp' --include='*.c' --include='*.cc' . | while IFS=: read -r f rest; do
+            n=$(echo "$rest" | sed -E 's/.*#include "([^"]+\.xxd)".*/\1/')
+            asset=$(find . -type f -name "$(basename "${n%.xxd}")" ! -name '*.xxd' | head -1)
+            out="$(dirname "$f")/$n"
+            if [ -n "$asset" ]; then
+              mkdir -p "$(dirname "$out")"
+              xxd -i < "$asset" > "$out"
+              echo "generated $out from $asset"
+            else
+              echo "MISSING asset for $n (included from $f)"
+            fi
+          done
       - run: sed -i "s/include 'armeabi-v7a', 'arm64-v8a'/include 'armeabi-v7a'/" app/build.gradle
       - run: chmod +x gradlew
       - run: ./gradlew assembleDebug --stacktrace
