@@ -55,4 +55,13 @@ jobs:
             fi
           done
       - run: sed -i "s/include 'armeabi-v7a', 'arm64-v8a'/include 'armeabi-v7a'/" app/build.gradle
-      - ru
+      - run: sed -i "/namespace 'com.hatkid.mkxpz'/a\    ndkVersion '21.4.7075529'" app/build.gradle
+      - run: chmod +x gradlew
+      - name: Gradle build
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee /tmp/g.log || { echo "=== ERRORS ==="; grep -nE "error:|undefined reference|No such file|\*\*\*" /tmp/g.log | head -n 30; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: app/build/outputs/apk/debug/*.apk
