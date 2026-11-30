@@ -42,8 +42,7 @@ jobs:
           for d in libiconv openal openssl ruby; do cp -a $d /tmp/pristine/$d; done
           make 2>&1 | tee /tmp/make.log || { echo "=== LAST LINES ==="; tail -n 40 /tmp/make.log; exit 1; }
           for d in libiconv openal openssl ruby; do rm -rf $d; cp -a /tmp/pristine/$d $d; done
-          sed -i 's/--with-out-ext=readline,dbm/--with-out-ext=bigdecimal,readline,dbm/' Makefile
-          make HOST=aarch64-linux-android TARGET=aarch64-linux-android ABI=arm64-v8a 2>&1 | tee /tmp/make64.log || { echo "=== LAST LINES ARM64 ==="; tail -n 40 /tmp/make64.log; echo "=== BIGDECIMAL ==="; grep -n -i "bigdecimal" /tmp/make64.log | head -n 20; tail -n 30 ruby/ext/bigdecimal/mkmf.log || true; exit 1; }
+          make HOST=aarch64-linux-android TARGET=aarch64-linux-android ABI=arm64-v8a 2>&1 | tee /tmp/make64.log || { echo "=== DIAG ==="; grep -n -i -E "failed to configure|not compiled|Failed to" /tmp/make64.log | head -n 30; echo "=== MKMF ==="; ls ruby/ext/cgi/escape; tail -n 40 ruby/ext/cgi/escape/mkmf.log; exit 1; }
       - name: Generate xxd assets
         working-directory: app/jni/mkxp-z
         run: |
