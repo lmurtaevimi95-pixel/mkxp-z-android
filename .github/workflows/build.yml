@@ -38,10 +38,10 @@ jobs:
           sed -i 's#https://github.com/freedesktop/uchardet#https://gitlab.freedesktop.org/uchardet/uchardet#; s#https://github.com/freedesktop/pixman#https://gitlab.freedesktop.org/pixman/pixman#' get_deps.sh
           sudo mkdir -p /var/lib/gems/3.1.0 && sudo chown -R $(id -u):$(id -g) /var/lib/gems
           bash get_deps.sh
+          mkdir -p /tmp/pristine
+          for d in libiconv openal openssl ruby; do cp -a $d /tmp/pristine/$d; done
           make 2>&1 | tee /tmp/make.log || { echo "=== LAST LINES ==="; tail -n 40 /tmp/make.log; exit 1; }
-          make clean 2>&1 | tail -n 5 || true
-          git -C ruby clean -fdxq || true
-          git -C openssl clean -fdxq || true
+          for d in libiconv openal openssl ruby; do rm -rf $d; cp -a /tmp/pristine/$d $d; done
           make HOST=aarch64-linux-android TARGET=aarch64-linux-android ABI=arm64-v8a 2>&1 | tee /tmp/make64.log || { echo "=== LAST LINES ARM64 ==="; tail -n 40 /tmp/make64.log; exit 1; }
       - name: Generate xxd assets
         working-directory: app/jni/mkxp-z
